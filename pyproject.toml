@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-material-process"
+version = "0.1.0"
+description = "面向智能体调用的不锈钢在线固溶退火简化工艺模型"
+requires-python = ">=3.9"
+
+[tool.setuptools.packages.find]
+include = ["material_process*"]
+
