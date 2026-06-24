@@ -31,7 +31,7 @@ process_input = ProcessInput(
     finish_rolling=FinishRollingParameters(
         entry_thickness_mm=2.7,
         exit_thickness_mm=2.0,
-        finish_temperature_c=1040,
+        finish_temperature_c=1035,
         strain_rate_s=5.0,
         speed_m_s=10.6,
     ),
@@ -69,11 +69,18 @@ def main() -> None:
     result = simulate_process(process_input)
     print("总流程合格:", result.passed)
     print("不合格模块:", result.failed_stages or "无")
+    print(f"综合工艺得分: {result.parameter_summary['process_score']:.2f}/100")
+    print("各流程得分:")
+    for stage in result.stages:
+        print(f"  {stage.name}: {stage.metrics['stage_score']:.2f}")
     print("参数汇总:")
     for name, value in result.parameter_summary.items():
+        if name.endswith("_score") or name == "process_score":
+            continue
         print(f"  {name}: {value:.4f}")
     for stage in result.stages:
         print(f"\n[{stage.name}] {'PASS' if stage.passed else 'FAIL'}")
+        print(f"  模块得分: {stage.metrics['stage_score']:.2f}/100")
         for constraint in stage.constraints:
             safe_message = constraint.message.replace("⁻¹", "^-1")
             print(f"  - {constraint.name}: {safe_message}")
