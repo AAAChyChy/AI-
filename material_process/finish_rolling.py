@@ -39,6 +39,8 @@ def run_finish_rolling(
 
     activation = 240000.0
     temperature_k = params.finish_temperature_c + 273.15
+
+    # 计算截面7个节点的变形储能相对指标(公式待更正)
     result_state.stored_energy_indices = [
         strain**2
         * max(params.strain_rate_s, 1e-6) ** 0.1
@@ -55,6 +57,7 @@ def run_finish_rolling(
         }
     )
 
+    # 判断终轧温度、真应变、应变速率是否在要求范围
     constraints = [
         bounded_constraint(
             "终轧温度", params.finish_temperature_c, lower=950.0, upper=1050.0, unit="℃"
@@ -64,6 +67,8 @@ def run_finish_rolling(
             "应变速率", params.strain_rate_s, lower=1.0, upper=10.0, unit="s⁻¹"
         ),
     ]
+
+    # 给出整改建议
     suggestions = []
     if params.finish_temperature_c < 1000.0:
         suggestions.append(
@@ -85,13 +90,12 @@ def run_finish_rolling(
     return StageResult(
         name="finish_rolling",
         passed=all(item.passed for item in constraints),
-        state=result_state,
+        state=result_state,  # 所有工序后不断更新的状态
         metrics={
             "finish_temperature_c": params.finish_temperature_c,
             "true_strain": true_strain,
             "max_stored_energy_index": max(result_state.stored_energy_indices),
         },
-        constraints=constraints,
-        suggestions=suggestions,
+        constraints=constraints,  # 指标判断结果
+        suggestions=suggestions,  # 建议
     )
-

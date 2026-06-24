@@ -22,7 +22,7 @@ def simulate_process(process_input: ProcessInput) -> ProcessResult:
     )
     stages = []
 
-    stage = run_finish_rolling(
+    stage = run_finish_rolling(  # 高温终轧
         process_input.material,
         process_input.finish_rolling,
         process_input.requirements,
@@ -30,7 +30,7 @@ def simulate_process(process_input: ProcessInput) -> ProcessResult:
     )
     stages.append(stage)
 
-    stage = run_relaxation(
+    stage = run_relaxation(  # 空冷弛豫
         process_input.material,
         process_input.relaxation,
         process_input.requirements,
@@ -38,7 +38,7 @@ def simulate_process(process_input: ProcessInput) -> ProcessResult:
     )
     stages.append(stage)
 
-    stage = run_rapid_cooling(
+    stage = run_rapid_cooling(  # 快速冷却
         process_input.material,
         process_input.rapid_cooling,
         process_input.requirements,
@@ -46,7 +46,7 @@ def simulate_process(process_input: ProcessInput) -> ProcessResult:
     )
     stages.append(stage)
 
-    stage = run_coiling(
+    stage = run_coiling(  # 卷取冷却
         process_input.material,
         process_input.coiling,
         process_input.requirements,
@@ -54,7 +54,7 @@ def simulate_process(process_input: ProcessInput) -> ProcessResult:
     )
     stages.append(stage)
 
-    stage = run_corrosion_pickling(
+    stage = run_corrosion_pickling(  # 耐腐蚀与酸洗
         process_input.material,
         process_input.corrosion_pickling,
         process_input.requirements,
@@ -76,18 +76,13 @@ def simulate_process(process_input: ProcessInput) -> ProcessResult:
             "rapid_cooling_exit_temperature_c": stages[2].metrics[
                 "mean_exit_temperature_c"
             ],
-            "coiling_temperature_c": stages[3].metrics[
-                "coiling_entry_temperature_c"
-            ],
+            "coiling_temperature_c": stages[3].metrics["coiling_entry_temperature_c"],
             "hardness_hv": stages[1].metrics["hardness_hv"],
             "recrystallization_fraction": stages[1].metrics[
                 "min_recrystallization_fraction"
             ],
-            "precipitation_index": stages[3].metrics[
-                "max_total_precipitation_index"
-            ],
+            "precipitation_index": stages[3].metrics["max_total_precipitation_index"],
             "pickling_time_s": stages[4].metrics["predicted_pickling_time_s"],
         },
         warnings=warnings,
     )
-

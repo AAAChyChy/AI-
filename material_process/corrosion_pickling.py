@@ -1,4 +1,9 @@
-"""耐腐蚀风险与酸洗效率评价模块。"""
+"""耐腐蚀风险与酸洗效率评价模块。
+来判断：
+晶间腐蚀风险高不高；
+酸洗时间会不会超出产线允许时间；
+如果不合格，应该调整哪个前序工艺参数
+"""
 
 import math
 
@@ -17,16 +22,22 @@ from .models import (
 def _pickling_time_proxy(
     finish_temperature_c: float, relaxation_time_s: float, final_temperature_c: float
 ) -> float:
-    # 依据论文响应趋势构造的可替换代理式；系数应在获得原始试验表后重新标定。
-    baseline = 110.0
-    temperature_effect = -0.275 * (finish_temperature_c - 1000.0)
-    relaxation_effect = -1.5 * relaxation_time_s + 0.10 * relaxation_time_s**2
-    final_temperature_effect = 0.10 * (final_temperature_c - 450.0)
+    """
+    用来预测酸洗时间
+    依据论文响应趋势构造的可替换代理式；系数应在获得原始试验表后重新标定。
+    """
+
+    t1 = finish_temperature_c
+    t = relaxation_time_s
+    t2 = final_temperature_c
+
     return max(
-        baseline
-        + temperature_effect
-        + relaxation_effect
-        + final_temperature_effect,
+        0.2266 * t**2
+        - 3.7663 * t
+        + 533.255 * math.exp(-0.0012 * t1)
+        + 54.126 * math.exp(0.0018 * t2)
+        - 0.0001204 * t1 * t2
+        - 113.397,
         1.0,
     )
 
@@ -38,6 +49,8 @@ def run_corrosion_pickling(
     state: MaterialState,
 ) -> StageResult:
     result_state = copy_state(state)
+
+    # 读取最大析出指数,
     precipitation = max(result_state.precipitation_indices)
     if precipitation < 0.5:
         risk_level = 0.0
@@ -104,4 +117,3 @@ def run_corrosion_pickling(
         suggestions=suggestions,
         warnings=["酸洗时间当前采用趋势代理式，获得原始试验数据后应重新标定。"],
     )
-

@@ -22,6 +22,8 @@ def run_coiling(
     state: MaterialState,
 ) -> StageResult:
     result_state = copy_state(state)
+
+    ##卷取以后不再精细算带钢厚度 7 个点，而是把钢卷简化成 3 个代表位置：表层 surface、中间层 middle、芯部 core
     initial = sum(result_state.temperatures_c) / 7
     temperatures = [initial, initial, initial]
     time_constants = [
@@ -30,6 +32,7 @@ def run_coiling(
         params.effective_core_time_constant_s,
     ]
     layer_indices = [0.0, 0.0, 0.0]
+
     finish_temperature = float(result_state.metadata["finish_temperature_c"])
     strain = sum(result_state.strains) / 7
     strain_rate = float(result_state.metadata["strain_rate_s"])
@@ -65,9 +68,7 @@ def run_coiling(
     )
 
     constraints = [
-        bounded_constraint(
-            "卷取入口温度", initial, lower=400.0, upper=495.0, unit="℃"
-        ),
+        bounded_constraint("卷取入口温度", initial, lower=400.0, upper=495.0, unit="℃"),
         bounded_constraint(
             "卷取总析出指数",
             max_index,
@@ -104,4 +105,3 @@ def run_coiling(
         constraints=constraints,
         suggestions=suggestions,
     )
-
