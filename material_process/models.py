@@ -10,7 +10,17 @@ NODE_POSITIONS = (0.0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6, 1.0)
 class MaterialProperties:  # 材料物性参数
     grade: str = "304"  # 钢种
     chemistry: Dict[str, float] = field(
-        default_factory=lambda: {"C": 0.05, "Cr": 18.0, "Ni": 8.0}
+        default_factory=lambda: {
+            "C": 0.05,
+            "Cr": 18.0,
+            "Ni": 8.0,
+            "Mn": 0.74,
+            "P": 0.031,
+            "S": 0.0084,
+            "Nb": 0.023,
+            "N": 0.23,
+            "Si": 0.36,
+        }
     )  # 化学成分
     density: float = 7900.0  # 密度
     specific_heat: float = 600.0  # 比热
@@ -21,7 +31,7 @@ class MaterialProperties:  # 材料物性参数
 
 
 @dataclass
-class ProcessRequirements:  # 产品要求
+class ProcessRequirements:  # 产品约束要求
     hardness_min_hv: float = 170.0  # 硬度下限
     hardness_max_hv: float = 205.0  # 硬度上限
     min_recrystallization_fraction: float = 0.60  # 最低再结晶率
